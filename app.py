@@ -3,7 +3,11 @@ import streamlit as st
 import pandas as pd
 
 from database.db import create_tables
-from modules.pantry.inventory import add_food, get_food_items
+from modules.pantry.inventory import (
+    add_food,
+    get_food_items,
+    delete_food
+)
 from modules.pantry.expiry import get_expiry_status
 
 
@@ -61,18 +65,25 @@ with st.form("food_form"):
     if submitted:
         if name.strip():
 
-            add_food(
-                name,
-                category,
-                quantity,
-                unit,
-                expiry_date.isoformat()
+         added = add_food(
+            name,
+            category,
+            quantity,
+            unit,
+            expiry_date.isoformat()
+         )
+
+         if added:
+            st.success(f"{name} added successfully!")
+            st.rerun()
+
+         else:
+            st.warning(
+                "This food entry already exists!"
             )
 
-            st.success(f"{name} added successfully!")
-
         else:
-            st.warning("Please enter a food name.")
+         st.warning("Please enter a food name.")
 
 
 st.divider()
@@ -119,6 +130,27 @@ if items:
     safe_date_range = len(
         df[df["Status"] == "Within Date"]
     )
+
+    st.subheader("🗑️ Remove Food Item")
+
+    food_options = {
+        item[0]: f"{item[1]} (ID: {item[0]})"
+        for item in items
+    }
+
+    selected_id = st.selectbox(
+        "Select food to remove",
+        options=list(food_options.keys()),
+        format_func=lambda food_id: food_options[food_id]
+    )
+
+    if st.button("Delete Selected Item", type="secondary"):
+
+        deleted = delete_food(selected_id)
+
+        if deleted:
+            st.success("Food item removed successfully!")
+            st.rerun()
 
     st.subheader("📊 Pantry Summary")
 
