@@ -113,7 +113,34 @@ if items:
     df["Status"] = df["Expiry Date"].apply(
         get_expiry_status
     )
+    # FOOD IMAGE UPLOAD
 
+st.divider()
+
+st.header("📸 AI Food Recognition")
+
+st.write(
+    "Upload a food image to begin the recognition process."
+)
+
+uploaded_image = st.file_uploader(
+    "Choose a food image",
+    type=["jpg", "jpeg", "png"]
+)
+
+if uploaded_image is not None:
+
+    st.success("Image uploaded successfully!")
+
+    st.image(
+        uploaded_image,
+        caption="Your uploaded food image",
+        use_container_width=True
+    )
+
+    st.info(
+        "Image received! AI recognition will be connected next."
+    )
     # 7. Display inventory
     st.dataframe(
         df,
