@@ -74,3 +74,31 @@ def delete_food(food_id):
     conn.close()
 
     return deleted
+
+def update_food(food_id, name, category, quantity, unit, expiry_date):
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE food_items
+        SET name = ?,
+            category = ?,
+            quantity = ?,
+            unit = ?,
+            expiry_date = ?
+        WHERE id = ?
+    """, (
+        name.strip(),
+        category,
+        quantity,
+        unit,
+        expiry_date,
+        food_id
+    ))
+
+    conn.commit()
+    updated = cursor.rowcount > 0
+    conn.close()
+
+    return updated

@@ -2,11 +2,12 @@
 import streamlit as st
 import pandas as pd
 
+from datetime import date
 from database.db import create_tables
 from modules.pantry.inventory import (
     add_food,
     get_food_items,
-    delete_food
+    delete_food, update_food
 )
 from modules.pantry.expiry import get_expiry_status
 
@@ -130,6 +131,78 @@ if items:
     safe_date_range = len(
         df[df["Status"] == "Within Date"]
     )
+    
+    st.divider()
+
+    st.subheader("✏️ Edit Food Item")
+
+    food_to_edit = st.selectbox(
+        "Choose food to edit",
+        items,
+        format_func=lambda item: f"{item[1]} (ID: {item[0]})",
+        key="edit_food_select"
+    )
+
+    with st.form("edit_food_form"):
+
+        new_name = st.text_input(
+            "Food Name",
+            value=food_to_edit[1]
+        )
+
+        categories = [
+            "Vegetables", "Fruits", "Dairy",
+            "Grains", "Other"
+        ]
+
+        new_category = st.selectbox(
+            "Category",
+            categories,
+            index=categories.index(food_to_edit[2])
+            if food_to_edit[2] in categories else 0
+        )
+
+        new_quantity = st.number_input(
+            "Quantity",
+            min_value=0.1,
+            value=float(food_to_edit[3])
+        )
+
+        units = ["kg", "g", "litres", "pieces", "packets"]
+
+        new_unit = st.selectbox(
+            "Unit",
+            units,
+            index=units.index(food_to_edit[4])
+            if food_to_edit[4] in units else 0
+        )
+
+        new_expiry = st.date_input(
+            "Expiry Date",
+            value=date.fromisoformat(food_to_edit[5])
+        )
+
+        update_button = st.form_submit_button("Save Changes")
+
+        if update_button:
+
+            if new_name.strip():
+
+                updated = update_food(
+                    food_to_edit[0],
+                    new_name,
+                    new_category,
+                    new_quantity,
+                    new_unit,
+                    new_expiry.isoformat()
+                )
+
+                if updated:
+                    st.success("Food item updated!")
+                    st.rerun()
+
+            else:
+                st.warning("Food name cannot be empty.")
 
     st.subheader("🗑️ Remove Food Item")
 
