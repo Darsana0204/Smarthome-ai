@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .env
 .vscode/
+models/*.onnx
+models/imagenet_classes.txt
